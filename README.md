@@ -23,3 +23,15 @@ HTML/CSS/JS sin dependencias externas ni instalación. Servir la carpeta con cua
 ## Ampliación de dificultad gradual
 
 Diez retos: zorrito 10, cohete 14, dinosaurio 18, pez 20 y velero 22 (izquierdo); mariposa 24, castillo 26 y casita 28 (derecho); estrella 30 y robot 32 (alternados). Todos disponibles para que el profesor elija sin bloqueos. El modo Explorador conserva la pista del siguiente punto. Ratón visible permanente, amarillo a la izquierda y morado a la derecha, con texto explícito. Enter/espacio equivale al izquierdo y Shift+Enter/espacio al derecho. Sin tiempo límite ni penalización. Se conservan las mismas claves de progreso para no perder los tres logros anteriores.
+
+## Registro automático por nombre · 30 de noviembre de 2026
+
+El escritorio y las tres actividades principales muestran «Bienvenido a OS1» y piden únicamente nombre y apellido. La sesión acompaña al alumno al abrir los juegos. «Cambiar alumno» abre de nuevo la bienvenida y separa sus partidas y logros. Los archivos y registros anónimos anteriores se conservan, pero no se atribuyen automáticamente a un niño.
+
+Punto Mágico guarda dibujo, siguiente punto y logros; El Establo guarda campo, animales colocados y campos terminados; Tangram conserva figura, posición de las piezas, letras escritas y figuras terminadas. El punto de continuación se recupera en la misma computadora y navegador al usar el mismo nombre. La base del profesor reúne logros de distintas computadoras por nombre, pero no entrega expedientes solo por conocer un nombre. Usar nombres completos para distinguir alumnos.
+
+Se reutiliza el servicio privado de Google existente, con pestañas separadas `OS1_Resumen`, `OS1_Envios`, `OS1_Avance` y `OS1_Accesos`. No se cambia el acceso a la hoja ni se modifica el registro de cuarto o quinto. El frontend muestra confirmación solo tras respuesta del servidor; los envíos pendientes se conservan localmente y se reintentan. Los reenvíos no duplican logros, y las secuencias evitan que un envío viejo reemplace al nuevo. No se generan calificaciones oficiales.
+
+Las copias históricas `escritorio.html` y `actividades/puntos-avanzados/` se mantienen intactas como material anterior; el registro nominal corresponde a las tres actividades principales.
+
+Verificación: `node tests/registro-backend.cjs`; alta y avance de alumno ficticio en la nube, reenvío idempotente, recuperación de Punto Mágico en el punto 4, logro del zorrito separado de otro alumno, recuperación de letras en Tangram y verificación en la hoja privada.
