@@ -1,9 +1,9 @@
 'use strict';
 // Registro extensible: añadir una actividad aquí la incorpora al escritorio y al expediente.
 const ACTIVITIES=[
-{id:'puntos',title:'Punto Mágico',icon:'🦊',color:'#ffedcc',description:'Diez dibujos, de 10 a 32 puntos. ¡Cada vez un poco más!',url:'actividades/puntos/',skill:'Números · Precisión',featured:true},
-{id:'establo',title:'El Establo',icon:'🐴',color:'#dff1d5',description:'Ayuda a los animales con los botones del ratón.',url:'actividades/establo/',skill:'Ratón · Clasificación'},
-{id:'tangram',title:'Tangram y teclado',icon:'🧩',color:'#e4e0fa',description:'Arma figuras y escribe sus nombres.',url:'actividades/tangram/',skill:'Figuras · Teclado'},
+{id:'puntos',title:'Punto Mágico',icon:'🦊',color:'#ffedcc',description:'Diez dibujos, de 10 a 32 puntos. ¡Cada vez un poco más!',url:'actividades/puntos/?v=reinicio-1',skill:'Números · Precisión',featured:true},
+{id:'establo',title:'El Establo',icon:'🐴',color:'#dff1d5',description:'Ayuda a los animales con los botones del ratón.',url:'actividades/establo/?v=reinicio-1',skill:'Ratón · Clasificación'},
+{id:'tangram',title:'Tangram y teclado',icon:'🧩',color:'#e4e0fa',description:'Arma figuras y escribe sus nombres.',url:'actividades/tangram/?v=reinicio-1',skill:'Figuras · Teclado'},
 {id:'pentagrama',title:'Pentagrama',icon:'🎵',color:'#dcecf9',description:'Estamos buscando el enlace de tu actividad.',skill:'Enlace por confirmar'}
 ];
 const read=(key,fallback)=>{try{return JSON.parse(localStorage.getItem(key))??fallback}catch{return fallback}};

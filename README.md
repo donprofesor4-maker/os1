@@ -35,3 +35,9 @@ Se reutiliza el servicio privado de Google existente, con pestañas separadas `O
 Las copias históricas `escritorio.html` y `actividades/puntos-avanzados/` se mantienen intactas como material anterior; el registro nominal corresponde a las tres actividades principales.
 
 Verificación: `node tests/registro-backend.cjs`; alta y avance de alumno ficticio en la nube, reenvío idempotente, recuperación de Punto Mágico en el punto 4, logro del zorrito separado de otro alumno, recuperación de letras en Tangram y verificación en la hoja privada.
+
+## Reinicio general
+
+El botón «Reiniciar juegos», junto al nombre en el escritorio y las tres actividades, pide confirmación y reinicia Punto Mágico, El Establo y Tangram para el alumno actual. Conserva su identidad y las secuencias de envío, no afecta a otros alumnos ni a los archivos históricos y no borra avances ya recibidos por el profesor. Antes de reiniciar envía lo pendiente; si no llega confirmación, mantiene la partida y permite reintentar. Conserva los tres últimos respaldos locales de reinicio por perfil.
+
+Prueba específica: `node tests/reset.cjs` (identidad, secuencias, aislamiento, respaldo, bloqueo con pendientes y almacenamiento no disponible). Prueba en navegador: cancelar conserva el logro; confirmar reinicia los logros locales y el primer punto manteniendo el mismo alumno, desde escritorio y juego.
