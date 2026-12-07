@@ -2,7 +2,7 @@
 function resetProfile(storage,prefix){
  const pending=JSON.parse(storage.getItem(prefix+'queue')||'{}');
  if(Object.keys(pending).length)throw Error('Todavía hay avances pendientes de enviar. Espera la confirmación del guardado.');
- const keys=['desktop','puntos','establo','tangram'].flatMap(a=>['state:'+a,'credits:'+a]);
+ const keys=['desktop','puntos','establo','tangram','pixelpaint'].flatMap(a=>['state:'+a,'credits:'+a]);
  const before=Object.fromEntries(keys.map(k=>[k,storage.getItem(prefix+k)]));
  const oldBackups=storage.getItem(prefix+'reset-backups');
  const backups=JSON.parse(oldBackups||'[]');

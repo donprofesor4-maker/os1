@@ -41,3 +41,17 @@ Verificación: `node tests/registro-backend.cjs`; alta y avance de alumno fictic
 El botón «Reiniciar juegos», junto al nombre en el escritorio y las tres actividades, pide confirmación y reinicia Punto Mágico, El Establo y Tangram para el alumno actual. Conserva su identidad y las secuencias de envío, no afecta a otros alumnos ni a los archivos históricos y no borra avances ya recibidos por el profesor. Antes de reiniciar envía lo pendiente; si no llega confirmación, mantiene la partida y permite reintentar. Conserva los tres últimos respaldos locales de reinicio por perfil.
 
 Prueba específica: `node tests/reset.cjs` (identidad, secuencias, aislamiento, respaldo, bloqueo con pendientes y almacenamiento no disponible). Prueba en navegador: cancelar conserva el logro; confirmar reinicia los logros locales y el primer punto manteniendo el mismo alumno, desde escritorio y juego.
+
+## PixelPaint guiado · Primero de primaria
+
+Tablero de 18 × 18 y diez dibujos sorpresa. Verde = clic izquierdo; amarillo
+= clic derecho. Un solo cuadro iluminado a la vez. Un clic incorrecto
+da una indicación sin cambiar el tablero. Los niveles 1 y 2 practican cada
+botón por separado; después se combinan. Al completar los diez se habilita
+Dibujo libre. Sin temporizador, sin sonido y sin imágenes externas.
+
+Se abre desde el botón principal del escritorio. Usa la sesión existente de
+OS1 y guarda el avance de esta actividad por perfil en el navegador, incluido
+en el expediente local. El registro general sigue funcionando, pero los
+resultados de PixelPaint no se envían a la hoja del profesor. No requiere
+cambiar Apps Script. Las demás actividades y sus claves se conservan.

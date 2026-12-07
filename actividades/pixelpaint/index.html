@@ -1,0 +1,75 @@
+<!doctype html><html lang="es-MX"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#182a4a"><title>PixelPaint · DonProfesor OS1</title><style>
+:root{font:17px system-ui,sans-serif;color:#182a4a;background:#f4f6ff;--green:#31dc78;--yellow:#ffdc46;--mark:var(--green)}*{box-sizing:border-box}body{margin:0}a,button{font:inherit}button{cursor:pointer}button:disabled{cursor:default}button:focus-visible,a:focus-visible,canvas:focus-visible{outline:3px solid #4c32b8;outline-offset:4px}.top{background:#182a4a;color:white;display:flex;justify-content:space-between;align-items:center;padding:10px max(16px,calc((100vw - 1100px)/2));gap:14px}.top a{color:white;text-decoration:none;white-space:nowrap}.tag{font-size:.85rem;color:#dbe5ff}.wrap{max-width:1100px;margin:auto;padding:14px 16px 30px}.title{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin:0 0 8px}.title h1{font-size:clamp(1.65rem,4vw,2.6rem);letter-spacing:-.04em;margin:0}.title span{color:#5643a2;font-weight:700}.game{display:grid;grid-template-columns:minmax(0,1fr) minmax(246px,350px);gap:18px;align-items:start}.board,.controls{padding:12px;background:white;border-radius:18px;border:1px solid #dce3f6;box-shadow:0 6px 22px #1b316412}.board{justify-self:center;width:min(100%,calc(100vh - 170px),650px);min-width:min(290px,100%);position:relative}.board canvas{display:block;width:100%;aspect-ratio:1;cursor:crosshair;touch-action:manipulation;border:1px solid #8c9bbc;border-radius:7px}.controls{padding:16px}.controls h2{margin:0;font-size:1.3rem}.label{font-size:.83rem;letter-spacing:.06em;text-transform:uppercase;font-weight:800;color:#5146a7;margin:0 0 4px}.prompt{display:flex;align-items:center;gap:10px;background:#f0f3ff;border-radius:12px;padding:9px 12px;margin:10px 0;min-height:62px}.prompt b{font-size:1.17rem}.mouse{width:34px;flex:none;height:46px}.mouse .lit{fill:var(--mark)}.key{display:flex;gap:8px;align-items:center;margin:7px 0;font-size:.92rem}.dot{display:inline-block;border:1px solid #263a58;border-radius:50%;width:15px;height:15px;flex:none}.green{background:var(--green)}.yellow{background:var(--yellow)}.status{min-height:2.8em;margin:9px 0 4px;font-weight:650}.status.bad{color:#982b27}.status.win{color:#276439}.bar{border-radius:99px;background:#e8edfb;height:10px;overflow:hidden;margin:5px 0}.fill{height:100%;background:#6552cf;border-radius:99px;transition:width .18s}.count{font-size:.88rem}.actions,.levels{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}.actions button,.levels button{background:#f5f4ff;border:1px solid #c9c3ea;color:#292263;border-radius:10px;padding:6px 10px;font-weight:750}.actions .main{background:#5040b0;color:white;border-color:#5040b0}.levels button{min-width:37px}.levels button[aria-current=true]{background:#5040b0;color:white}.levels button:disabled{opacity:.44}.pal{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}.pal button{border:2px solid #6d7897;width:34px;height:34px;border-radius:9px}.pal button[aria-pressed=true]{outline:3px solid #182a4a;outline-offset:2px}small{display:block;color:#415271;margin:8px 0 0}.confetti{position:absolute;inset:0;pointer-events:none;overflow:hidden}.confetti i{height:12px;width:8px;position:absolute;top:-13px;animation:fall .85s ease-in forwards}@keyframes fall{to{transform:translate(var(--x),370px) rotate(460deg);opacity:0}}[hidden]{display:none!important}@media(max-width:700px){.game{grid-template-columns:1fr}.board{width:min(100%,56vh,460px);grid-row:2}.wrap{padding-top:8px}.controls{padding:10px}.key{display:inline-flex;margin:0 12px 0 0}.status{min-height:1.4em}.title{gap:4px 10px}}@media(prefers-reduced-motion:reduce){.confetti i{animation:none;display:none}.fill{transition:none}}body[data-registro]{padding-bottom:70px}
+</style></head><body data-registro="pixelpaint">
+<header class="top"><span>🖌️ <strong>DonProfesor OS1</strong></span><span class="tag">1.º de primaria</span><a href="../../">← Escritorio OS1</a></header>
+<main class="wrap"><div class="title"><h1>PixelPaint</h1><span>¡Sigue la lucecita!</span></div>
+<div class="game"><section class="board"><canvas id="board" width="720" height="720" tabindex="0" aria-label="Tablero de 18 por 18. Sigue la lucecita. Para practicar con teclado, usa I para izquierdo y D para derecho."></canvas><div id="confetti" class="confetti" aria-hidden="true"></div></section>
+<aside class="controls"><p id="level" class="label"></p><h2 id="title"></h2>
+<div id="prompt" class="prompt"><svg class="mouse" viewBox="0 0 36 50" aria-hidden="true"><path d="M18 47c-9 0-15-6-15-15V18a15 15 0 0 1 30 0v14c0 9-6 15-15 15Z" fill="#fff" stroke="#25344e" stroke-width="2"/><path id="ml" d="M4 22v-4C4 10 10 4 18 4v18Z" fill="#e0e6f5"/><path id="mr" d="M18 4c8 0 14 6 14 14v4H18Z" fill="#e0e6f5"/><path d="M18 3v19M3 22h30" stroke="#25344e" stroke-width="2"/></svg><b id="instruction"></b></div>
+<div id="legend"><div class="key"><i class="dot green"></i> Verde: clic izquierdo</div><div class="key"><i class="dot yellow"></i> Amarilla: clic derecho</div></div>
+<div id="pal" class="pal" hidden></div><p class="status" id="status" role="status" aria-live="polite"></p><div id="meter"><div class="bar" aria-hidden="true"><div id="fill" class="fill"></div></div><span id="count" class="count"></span></div>
+<div class="actions"><button id="next" class="main" hidden>Siguiente nivel →</button><button id="restart">Repetir nivel</button><button id="free" hidden>Dibujo libre</button></div>
+<nav class="levels" id="levels" aria-label="Niveles"></nav><small id="help">Pinta solo el cuadro iluminado. No tienes que hacerlo rápido.</small><small id="storage" hidden></small>
+</aside></div></main>
+<script src="../../registro/reset-state.js?v=pixelpaint-1"></script><script src="../../registro/registro.js?v=pixelpaint-1"></script>
+<script>
+'use strict';
+const PIXELS=[
+ ['Corazón','💗',['rr.rr','rrrrr','rrrrr','.rrr.','..r..']],
+ ['Estrella','⭐',['..y..','..y..','yyyyy','.yyy.','.y.y.']],
+ ['Paleta helada','🍦',['.ppp.','ppppp','ppppp','ppppp','.ppp.','..o..','..o..']],
+ ['Carita feliz','😊',['.yyyy.','yyyyyy','ykyyky','yyyyyy','yykkyy','.yyyy.']],
+ ['Pez burbuja','🐟',['..bbb..','.bbbb.b','bkb bbb','bbbbbbb','.bbbb.b','..bbb..'].map(x=>x.replace(' ','b'))],
+ ['Hongo saltarín','🍄',['..rrr..','.rwrwr.','rrrwrwr','rrrrrrr','..ooo..','..owo..','..ooo..']],
+ ['Fantasmita','👻',['..wwww..','.wwwwww.','wwkwwkww','wwwwwwww','wwkwkwww','wwwwwwww','ww.ww.ww','w......w']],
+ ['Cohete','🚀',['....r....','...rrr...','...www...','..wwbww..','..wbbb w.','..wwbww..','.rwwwwwr.','.rrwwwrr.','...yyy...','....o....'].map(x=>x.replace(' ','w'))],
+ ['Sandía fiesta','🍉',['.ggggggggg.','grrrrrrrrrg','grkrrkrrkrg','.grrrrrrrg.','..grkrrrg..','...grkrg...','....ggg....']],
+ ['Robot maestro','🤖',['.....y.....','.....k.....','..bbbbbbb..','..bwbwbwb..','..bbbbbbb..','...bkkkb...','...bbbbb...','.ppppppppp.','.p.bgbgb.p.','.p.bbbbb.p.','...b...b...','..bb...bb..']]
+];
+const N=18,S=40,C={r:'#ee4c73',y:'#f6bb25',p:'#9a65e8',o:'#e88842',b:'#4d94ef',k:'#303858',w:'#fff8e5',g:'#34ad75'};
+const patterns=PIXELS.map(([title,icon,rows],i)=>{
+ const width=Math.max(...rows.map(r=>r.length)),x0=Math.floor((N-width)/2),y0=Math.floor((N-rows.length)/2),steps=[];
+ rows.forEach((row,y)=>{const cols=[...row].map((c,x)=>[c,x]).filter(([c])=>c!=='.');if(y%2)cols.reverse();cols.forEach(([color,x])=>steps.push({x:x+x0,y:y+y0,color}))});
+ const changed=steps.map((s,j)=>({...s,button:i===0?0:i===1?2:i===2?(j<Math.ceil(steps.length/2)?0:2):i===3?(j<Math.ceil(steps.length/2)?2:0):i===4?(Math.floor(j/3)%2?2:0):i===5?(Math.floor(j/2)%2?2:0):i>=8?(j%4===1||j%4===2?2:0):(j%2?2:0)}));
+ return {title,icon,steps:changed}
+});
+const $=s=>document.getElementById(s),canvas=$('board'),ctx=canvas.getContext('2d'),R=window.OS1Registro;
+const clean=()=>({level:0,next:[],best:0,free:{}});let state=clean(),mode='guide',ink='r';
+const path=()=>patterns[state.level].steps;
+const index=()=>Math.min(state.next[state.level]||0,path().length);
+const isDone=()=>index()===path().length;
+function load(){let s;try{s=R?R.readState('pixelpaint'):JSON.parse(localStorage.getItem('os1-pixelpaint-guide-v1'))}catch{}state=s&&Array.isArray(s.next)&&Number.isInteger(s.level)&&s.level>=0&&s.level<10&&Number.isInteger(s.best)&&s.best>=0&&s.best<=10?{...clean(),...s}:clean();mode='guide';render()}
+function save(){let ok=false;try{if(R)ok=R.saveLocal('pixelpaint',state,Array.from({length:state.best},(_,i)=>i+1));else {localStorage.setItem('os1-pixelpaint-guide-v1',JSON.stringify(state));ok=true}}catch{}$('storage').hidden=ok;$('storage').textContent=ok?'':'El avance no se pudo guardar. Puedes seguir jugando.'}
+function show(t,kind=''){$('status').textContent=t;$('status').className='status '+kind}
+function paint(x,y,c){ctx.fillStyle=C[c]||c;ctx.fillRect(x*S+2,y*S+2,S-4,S-4)}
+function draw(){
+ ctx.fillStyle='#e9effb';ctx.fillRect(0,0,720,720);for(let y=0;y<N;y++)for(let x=0;x<N;x++){ctx.fillStyle=(x+y)%2?'#f6f8ff':'#fff';ctx.fillRect(x*S+1,y*S+1,S-2,S-2)}
+ if(mode==='free'){Object.entries(state.free).forEach(([k,c])=>{const [x,y]=k.split(',').map(Number);paint(x,y,c)});return}
+ path().slice(0,index()).forEach(s=>paint(s.x,s.y,s.color));const p=path()[index()];if(!p)return;
+ const col=p.button===0?'#31dc78':'#ffdc46';ctx.fillStyle=col;ctx.fillRect(p.x*S+2,p.y*S+2,S-4,S-4);ctx.strokeStyle='#20324d';ctx.lineWidth=3;ctx.strokeRect(p.x*S+3.5,p.y*S+3.5,S-7,S-7);ctx.beginPath();ctx.arc(p.x*S+20,p.y*S+20,6,0,Math.PI*2);ctx.fillStyle='#20324d';ctx.fill()
+}
+function levels(){const nav=$('levels');nav.replaceChildren();patterns.forEach((p,i)=>{const b=document.createElement('button');b.textContent=i<state.best?'★ '+(i+1):(i+1);b.disabled=i>state.best;b.title=b.disabled?'Completa el nivel anterior':p.title;b.setAttribute('aria-label','Nivel '+(i+1)+(i<state.best?', completado':''));b.setAttribute('aria-current',String(mode==='guide'&&i===state.level));b.onclick=()=>{mode='guide';state.level=i;save();render()};nav.append(b)})}
+function render(rebuild=true){
+ const free=mode==='free',cur=patterns[state.level],step=path()[index()],done=isDone();$('level').textContent=free?'PREMIO DESBLOQUEADO':'NIVEL '+(state.level+1)+' DE 10';$('title').textContent=free?'🎨 Dibujo libre':(done?cur.icon+' '+cur.title:'Dibujo sorpresa');$('pal').hidden=!free;$('legend').hidden=free;$('meter').hidden=free;$('prompt').hidden=free||done;$('restart').hidden=free;$('next').hidden=free||!done||state.level===9;$('free').hidden=state.best!==10;$('free').textContent=free?'Volver a las misiones':'Dibujo libre';$('count').textContent=index()+' de '+path().length+' cuadros';$('fill').style.width=100*index()/path().length+'%';
+ if(step&&!free){document.documentElement.style.setProperty('--mark',step.button===0?'var(--green)':'var(--yellow)');$('ml').classList.toggle('lit',step.button===0);$('mr').classList.toggle('lit',step.button===2);$('instruction').textContent=step.button===0?'Clic izquierdo':'Clic derecho'}
+ show(free?'Izquierdo pinta. Derecho borra.':done?(state.level===9?'★ ¡Terminaste las 10 misiones!':'★ ¡Descubriste el dibujo!'):'Busca la lucecita.',!free&&done?'win':'');
+ $('help').textContent=free?'Elige un color para crear tu propio dibujo.':'Pinta solo el cuadro iluminado. No tienes que hacerlo rápido.';draw();if(rebuild)levels()
+}
+function sparkle(){const box=$('confetti');box.replaceChildren();for(let i=0;i<16;i++){const el=document.createElement('i');el.style.left=(10+i*5.2)+'%';el.style.background=Object.values(C)[i%8];el.style.setProperty('--x',((i%5-2)*20)+'px');el.style.animationDelay=(i%4*.07)+'s';box.append(el)}setTimeout(()=>box.replaceChildren(),1300)}
+function move(x,y,button){
+ if(x<0||y<0||x>=N||y>=N||![0,2].includes(button))return;
+ if(mode==='free'){const key=x+','+y;if(button===0)state.free[key]=ink;else delete state.free[key];save();draw();return}
+ const p=path()[index()];if(!p)return;
+ if(x!==p.x||y!==p.y){show('Ese no. Busca el cuadrito con luz.','bad');return}
+ if(button!==p.button){show(p.button===0?'Prueba con el botón izquierdo.':'Prueba con el botón derecho.','bad');return}
+ state.next[state.level]=index()+1;const done=isDone();if(done)state.best=Math.max(state.best,state.level+1);save();render(done);if(done)sparkle()
+}
+canvas.addEventListener('contextmenu',e=>e.preventDefault());
+canvas.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')return;if(![0,2].includes(e.button))return;e.preventDefault();canvas.focus({preventScroll:true});const r=canvas.getBoundingClientRect();move(Math.floor((e.clientX-r.left)/r.width*N),Math.floor((e.clientY-r.top)/r.height*N),e.button)});
+canvas.addEventListener('keydown',e=>{const p=path()[index()],key=e.key.toLowerCase();if(mode!=='guide'||!p||!['i','d'].includes(key)||e.repeat)return;e.preventDefault();move(p.x,p.y,key==='i'?0:2)});
+$('next').onclick=()=>{if(state.level<9&&isDone()){state.level++;save();render();canvas.focus({preventScroll:true})}};$('restart').onclick=()=>{state.next[state.level]=0;save();render();canvas.focus({preventScroll:true})};
+$('free').onclick=()=>{if(state.best!==10)return;mode=mode==='free'?'guide':'free';render()};
+const names={r:'rosa',y:'amarillo',p:'morado',o:'naranja',b:'azul',k:'negro',w:'crema',g:'verde'};
+for(const [c,color] of Object.entries(C)){const b=document.createElement('button');b.style.background=color;b.setAttribute('aria-label',names[c]);b.setAttribute('aria-pressed',String(c===ink));b.onclick=()=>{ink=c;Array.from($('pal').children).forEach(el=>el.setAttribute('aria-pressed',String(el===b)))};$('pal').append(b)}
+if(R){R.ready.then(load);window.addEventListener('os1:identity',load)}else load();
+</script></body></html>
