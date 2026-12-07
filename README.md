@@ -48,7 +48,9 @@ Tablero de 18 × 18 y diez dibujos sorpresa. Verde = clic izquierdo; amarillo
 = clic derecho. Un solo cuadro iluminado a la vez. Un clic incorrecto
 da una indicación sin cambiar el tablero. Los niveles 1 y 2 practican cada
 botón por separado; después se combinan. Al completar los diez se habilita
-Dibujo libre. Sin temporizador, sin sonido y sin imágenes externas.
+Dibujo libre y el primer estanque. Los dibujos conservan su avance y se juegan sin prisa.
+
+En los niveles 11 a 15 aparece un solo pato en el tablero. Cambia de casilla tras un acierto o al vencer su ventana de 2, 1.8, 1.55, 1.3 o 1.05 segundos, respectivamente. Cada estanque requiere 4, 5, 6, 7 u 8 aciertos. El primero practica el botón izquierdo, el segundo el derecho y los últimos tres alternan. Fallar no resta puntos y no hay límite total. El expediente local cuenta las 15 misiones.
 
 Se abre desde el botón principal del escritorio. Usa la sesión existente de
 OS1 y guarda el avance de esta actividad por perfil en el navegador, incluido

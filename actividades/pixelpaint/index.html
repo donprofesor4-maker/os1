@@ -35,41 +35,91 @@ const patterns=PIXELS.map(([title,icon,rows],i)=>{
 });
 const $=s=>document.getElementById(s),canvas=$('board'),ctx=canvas.getContext('2d'),R=window.OS1Registro;
 const clean=()=>({level:0,next:[],best:0,free:{}});let state=clean(),mode='guide',ink='r';
-const path=()=>patterns[state.level].steps;
-const index=()=>Math.min(state.next[state.level]||0,path().length);
-const isDone=()=>index()===path().length;
-function load(){let s;try{s=R?R.readState('pixelpaint'):JSON.parse(localStorage.getItem('os1-pixelpaint-guide-v1'))}catch{}state=s&&Array.isArray(s.next)&&Number.isInteger(s.level)&&s.level>=0&&s.level<10&&Number.isInteger(s.best)&&s.best>=0&&s.best<=10?{...clean(),...s}:clean();mode='guide';render()}
+const drawingCount = patterns.length;
+const ponds = [
+ {title:'Primer chapuzón', goal:4, windowMs:2000},
+ {title:'Patos al sol', goal:5, windowMs:1800},
+ {title:'Dos colores', goal:6, windowMs:1550},
+ {title:'Fiesta en el lago', goal:7, windowMs:1300},
+ {title:'Desfile de patitos', goal:8, windowMs:1050}
+];
+const missions = [...patterns, ...ponds];
+const pond = () => ponds[state.level - drawingCount];
+const goal = () => pond() ? pond().goal : patterns[state.level].steps.length;
+let target = null;
+let targetTimer;
+function clearTarget() {
+ clearTimeout(targetTimer);
+ target = null;
+}
+function spawnTarget() {
+ const previous = target;
+ clearTarget();
+ if (!pond() || mode !== 'guide' || isDone() || document.hidden) return;
+ const cells = N * N;
+ const previousCell = previous && previous.y * N + previous.x;
+ let cell = Math.floor(Math.random() * (previous ? cells - 1 : cells));
+ if (previous && cell >= previousCell) cell++;
+ const variant = state.level - drawingCount;
+ const button = variant === 0 ? 0 : variant === 1 ? 2 : index() % 2 * 2;
+ target = {x:cell % N, y:Math.floor(cell / N), button, expires:performance.now() + pond().windowMs};
+ targetTimer = setTimeout(() => { spawnTarget(); render(false); }, pond().windowMs);
+}
+function enterMission() {
+ clearTarget();
+ spawnTarget();
+ render();
+}
+function currentStep() {
+ return pond() ? target : patterns[state.level].steps[index()];
+}
+const index=()=>Math.min(state.next[state.level]||0,goal());
+const isDone=()=>index()===goal();
+function load(){let s;try{s=R?R.readState('pixelpaint'):JSON.parse(localStorage.getItem('os1-pixelpaint-guide-v1'))}catch{}state=s&&Array.isArray(s.next)&&Number.isInteger(s.level)&&s.level>=0&&s.level<missions.length&&Number.isInteger(s.best)&&s.best>=0&&s.best<=missions.length?{...clean(),...s}:clean();mode='guide';enterMission()}
 function save(){let ok=false;try{if(R)ok=R.saveLocal('pixelpaint',state,Array.from({length:state.best},(_,i)=>i+1));else {localStorage.setItem('os1-pixelpaint-guide-v1',JSON.stringify(state));ok=true}}catch{}$('storage').hidden=ok;$('storage').textContent=ok?'':'El avance no se pudo guardar. Puedes seguir jugando.'}
 function show(t,kind=''){$('status').textContent=t;$('status').className='status '+kind}
 function paint(x,y,c){ctx.fillStyle=C[c]||c;ctx.fillRect(x*S+2,y*S+2,S-4,S-4)}
 function draw(){
  ctx.fillStyle='#e9effb';ctx.fillRect(0,0,720,720);for(let y=0;y<N;y++)for(let x=0;x<N;x++){ctx.fillStyle=(x+y)%2?'#f6f8ff':'#fff';ctx.fillRect(x*S+1,y*S+1,S-2,S-2)}
  if(mode==='free'){Object.entries(state.free).forEach(([k,c])=>{const [x,y]=k.split(',').map(Number);paint(x,y,c)});return}
- path().slice(0,index()).forEach(s=>paint(s.x,s.y,s.color));const p=path()[index()];if(!p)return;
- const col=p.button===0?'#31dc78':'#ffdc46';ctx.fillStyle=col;ctx.fillRect(p.x*S+2,p.y*S+2,S-4,S-4);ctx.strokeStyle='#20324d';ctx.lineWidth=3;ctx.strokeRect(p.x*S+3.5,p.y*S+3.5,S-7,S-7);ctx.beginPath();ctx.arc(p.x*S+20,p.y*S+20,6,0,Math.PI*2);ctx.fillStyle='#20324d';ctx.fill()
+ if(!pond()) patterns[state.level].steps.slice(0,index()).forEach(s=>paint(s.x,s.y,s.color));const p=currentStep();if(!p)return;
+ const col=p.button===0?'#31dc78':'#ffdc46';ctx.fillStyle=col;ctx.fillRect(p.x*S+2,p.y*S+2,S-4,S-4);ctx.strokeStyle='#20324d';ctx.lineWidth=3;ctx.strokeRect(p.x*S+3.5,p.y*S+3.5,S-7,S-7);if (pond()) {
+  ctx.fillStyle='#182a4a';ctx.font='bold 21px system-ui';ctx.textAlign='center';
+  ctx.fillText('🦆',p.x*S+20,p.y*S+27);return;
+ }
+ ctx.beginPath();ctx.arc(p.x*S+20,p.y*S+20,6,0,Math.PI*2);ctx.fillStyle='#20324d';ctx.fill()
 }
-function levels(){const nav=$('levels');nav.replaceChildren();patterns.forEach((p,i)=>{const b=document.createElement('button');b.textContent=i<state.best?'★ '+(i+1):(i+1);b.disabled=i>state.best;b.title=b.disabled?'Completa el nivel anterior':p.title;b.setAttribute('aria-label','Nivel '+(i+1)+(i<state.best?', completado':''));b.setAttribute('aria-current',String(mode==='guide'&&i===state.level));b.onclick=()=>{mode='guide';state.level=i;save();render()};nav.append(b)})}
+function levels(){const nav=$('levels');nav.replaceChildren();missions.forEach((p,i)=>{const b=document.createElement('button');b.textContent=i<state.best?'★ '+(i+1):(i+1);b.disabled=i>state.best;b.title=b.disabled?'Completa el nivel anterior':p.title;b.setAttribute('aria-label','Nivel '+(i+1)+(i<state.best?', completado':''));b.setAttribute('aria-current',String(mode==='guide'&&i===state.level));b.onclick=()=>{mode='guide';state.level=i;save();enterMission()};nav.append(b)})}
 function render(rebuild=true){
- const free=mode==='free',cur=patterns[state.level],step=path()[index()],done=isDone();$('level').textContent=free?'PREMIO DESBLOQUEADO':'NIVEL '+(state.level+1)+' DE 10';$('title').textContent=free?'🎨 Dibujo libre':(done?cur.icon+' '+cur.title:'Dibujo sorpresa');$('pal').hidden=!free;$('legend').hidden=free;$('meter').hidden=free;$('prompt').hidden=free||done;$('restart').hidden=free;$('next').hidden=free||!done||state.level===9;$('free').hidden=state.best!==10;$('free').textContent=free?'Volver a las misiones':'Dibujo libre';$('count').textContent=index()+' de '+path().length+' cuadros';$('fill').style.width=100*index()/path().length+'%';
+ const free=mode==='free',cur=missions[state.level],step=currentStep(),done=isDone();$('level').textContent=free?'PREMIO DESBLOQUEADO':'NIVEL '+(state.level+1)+' DE '+missions.length;$('title').textContent=free?'🎨 Dibujo libre':pond()?'🦆 '+cur.title:(done?cur.icon+' '+cur.title:'Dibujo sorpresa');$('pal').hidden=!free;$('legend').hidden=free;$('meter').hidden=free;$('prompt').hidden=free||done;$('restart').hidden=free;$('next').hidden=free||!done||state.level===missions.length-1;$('free').hidden=state.best<drawingCount;$('free').textContent=free?'Volver a las misiones':'Dibujo libre';$('count').textContent=index()+' de '+goal()+(pond()?' aciertos':' cuadros');$('fill').style.width=100*index()/goal()+'%';
  if(step&&!free){document.documentElement.style.setProperty('--mark',step.button===0?'var(--green)':'var(--yellow)');$('ml').classList.toggle('lit',step.button===0);$('mr').classList.toggle('lit',step.button===2);$('instruction').textContent=step.button===0?'Clic izquierdo':'Clic derecho'}
- show(free?'Izquierdo pinta. Derecho borra.':done?(state.level===9?'★ ¡Terminaste las 10 misiones!':'★ ¡Descubriste el dibujo!'):'Busca la lucecita.',!free&&done?'win':'');
- $('help').textContent=free?'Elige un color para crear tu propio dibujo.':'Pinta solo el cuadro iluminado. No tienes que hacerlo rápido.';draw();if(rebuild)levels()
+ show(free?'Izquierdo pinta. Derecho borra.':done&&pond()?(state.best===15&&state.level===14?'🏆 ¡Completaste las 15 misiones!':'🦆 ⭐ ¡Estanque completado!'):done?(state.level===9?'🎨 ¡Dibujo libre desbloqueado!':'★ ¡Descubriste el dibujo!'):'Busca la lucecita.',!free&&done?'win':'');
+ $('help').textContent=free?'Elige un color para crear tu propio dibujo.':pond()?'Haz clic en el pato antes de que cambie de casilla. Puedes intentarlo todas las veces que quieras.':'Pinta solo el cuadro iluminado. No tienes que hacerlo rápido.';draw();if(rebuild)levels()
 }
-function sparkle(){const box=$('confetti');box.replaceChildren();for(let i=0;i<16;i++){const el=document.createElement('i');el.style.left=(10+i*5.2)+'%';el.style.background=Object.values(C)[i%8];el.style.setProperty('--x',((i%5-2)*20)+'px');el.style.animationDelay=(i%4*.07)+'s';box.append(el)}setTimeout(()=>box.replaceChildren(),1300)}
+function sparkle(){const box=$('confetti');box.replaceChildren();if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;for(let i=0;i<16;i++){const el=document.createElement('i');el.style.left=(10+i*5.2)+'%';el.style.background=Object.values(C)[i%8];el.style.setProperty('--x',((i%5-2)*20)+'px');el.style.animationDelay=(i%4*.07)+'s';el.addEventListener('animationend',()=>el.remove(),{once:true});box.append(el)}}
 function move(x,y,button){
  if(x<0||y<0||x>=N||y>=N||![0,2].includes(button))return;
  if(mode==='free'){const key=x+','+y;if(button===0)state.free[key]=ink;else delete state.free[key];save();draw();return}
- const p=path()[index()];if(!p)return;
+ if (pond() && target && performance.now() >= target.expires) {
+  spawnTarget(); render(false); return;
+ }
+ const p=currentStep();if(!p)return;
  if(x!==p.x||y!==p.y){show('Ese no. Busca el cuadrito con luz.','bad');return}
  if(button!==p.button){show(p.button===0?'Prueba con el botón izquierdo.':'Prueba con el botón derecho.','bad');return}
- state.next[state.level]=index()+1;const done=isDone();if(done)state.best=Math.max(state.best,state.level+1);save();render(done);if(done)sparkle()
+ state.next[state.level]=index()+1;const done=isDone();if(done)state.best=Math.max(state.best,state.level+1);if(pond())spawnTarget();save();render(done);if(done)sparkle()
 }
 canvas.addEventListener('contextmenu',e=>e.preventDefault());
 canvas.addEventListener('pointerdown',e=>{if(e.pointerType==='touch')return;if(![0,2].includes(e.button))return;e.preventDefault();canvas.focus({preventScroll:true});const r=canvas.getBoundingClientRect();move(Math.floor((e.clientX-r.left)/r.width*N),Math.floor((e.clientY-r.top)/r.height*N),e.button)});
-canvas.addEventListener('keydown',e=>{const p=path()[index()],key=e.key.toLowerCase();if(mode!=='guide'||!p||!['i','d'].includes(key)||e.repeat)return;e.preventDefault();move(p.x,p.y,key==='i'?0:2)});
-$('next').onclick=()=>{if(state.level<9&&isDone()){state.level++;save();render();canvas.focus({preventScroll:true})}};$('restart').onclick=()=>{state.next[state.level]=0;save();render();canvas.focus({preventScroll:true})};
-$('free').onclick=()=>{if(state.best!==10)return;mode=mode==='free'?'guide':'free';render()};
+canvas.addEventListener('keydown',e=>{const p=currentStep(),key=e.key.toLowerCase();if(pond()||mode!=='guide'||!p||!['i','d'].includes(key)||e.repeat)return;e.preventDefault();move(p.x,p.y,key==='i'?0:2)});
+$('next').onclick=()=>{if(state.level<missions.length-1&&isDone()){state.level++;save();enterMission();canvas.focus({preventScroll:true})}};$('restart').onclick=()=>{state.next[state.level]=0;save();enterMission();canvas.focus({preventScroll:true})};
+$('free').onclick=()=>{if(state.best<drawingCount)return;mode=mode==='free'?'guide':'free';enterMission()};
 const names={r:'rosa',y:'amarillo',p:'morado',o:'naranja',b:'azul',k:'negro',w:'crema',g:'verde'};
 for(const [c,color] of Object.entries(C)){const b=document.createElement('button');b.style.background=color;b.setAttribute('aria-label',names[c]);b.setAttribute('aria-pressed',String(c===ink));b.onclick=()=>{ink=c;Array.from($('pal').children).forEach(el=>el.setAttribute('aria-pressed',String(el===b)))};$('pal').append(b)}
+document.addEventListener('visibilitychange', () => {
+ if (document.hidden) clearTarget();
+ else if (pond()) enterMission();
+});
+window.addEventListener('pagehide', clearTarget);
+window.addEventListener('pageshow', event => { if (event.persisted) enterMission(); });
 if(R){R.ready.then(load);window.addEventListener('os1:identity',load)}else load();
 </script></body></html>
